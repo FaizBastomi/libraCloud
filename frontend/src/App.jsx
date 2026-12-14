@@ -7,6 +7,7 @@ import Books from './pages/Books'
 import Borrowings from './pages/Borrowings'
 import Dashboard from './pages/Dashboard'
 import Members from './pages/Members'
+import TeamProfile from './pages/TeamProfile'
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="/books" element={<Books />} />
             <Route path="/members" element={<Members />} />
             <Route path="/borrowings" element={<Borrowings />} />
+            <Route path="/team" element={<TeamProfile />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

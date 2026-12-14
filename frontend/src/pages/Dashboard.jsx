@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
 import DataTable from '../components/DataTable'
 import ErrorAlert from '../components/ErrorAlert'
@@ -9,6 +9,10 @@ import StatusBadge from '../components/StatusBadge'
 import { getBooks, getBorrowings, getDashboard, getMembers } from '../services/api'
 
 export default function Dashboard() {
+  const navigate = useNavigate()
+  const secretClicksRef = useRef(0)
+  const secretTimerRef = useRef(null)
+
   const [summary, setSummary] = useState(null)
   const [borrowings, setBorrowings] = useState([])
   const [books, setBooks] = useState([])
@@ -40,6 +44,27 @@ export default function Dashboard() {
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  useEffect(() => {
+    return () => {
+      if (secretTimerRef.current) clearTimeout(secretTimerRef.current)
+    }
+  }, [])
+
+  const handleSecretTitleClick = () => {
+    secretClicksRef.current += 1
+    if (secretTimerRef.current) clearTimeout(secretTimerRef.current)
+
+    if (secretClicksRef.current >= 5) {
+      secretClicksRef.current = 0
+      navigate('/team')
+      return
+    }
+
+    secretTimerRef.current = setTimeout(() => {
+      secretClicksRef.current = 0
+    }, 1500)
+  }
 
   const bookMap = useMemo(() => new Map(books.map((b) => [b.id, b.title])), [books])
   const memberMap = useMemo(() => new Map(members.map((m) => [m.id, m.name])), [members])
@@ -81,7 +106,11 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 lg:space-y-8">
       <PageHeader
-        title="Dashboard Perpustakaan"
+        title={
+          <span onClick={handleSecretTitleClick} className="select-none">
+            Dashboard Perpustakaan
+          </span>
+        }
         description="Pantau ketersediaan stok buku dan status peminjaman aktif sebelum memproses transaksi baru."
         actions={
           <Link
